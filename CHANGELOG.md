@@ -3,6 +3,15 @@
 All notable changes to fasta_windows are documented here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## [0.4.1] - 2026-11-29 "Ophrys"
+
+### Changed
+
+- mmft 0.5.1. Its BGZF reader now bounds its own read-ahead (at most 8
+  inflate threads, about 6 MiB each), so fasta_windows no longer caps the
+  inflate threads itself. Output and speed are unchanged; peak memory on BGZF
+  input is 10–30 MB lower (`ilVanCard2`, 8–32 cores).
+
 ## [0.4.0] - 2026-11-29 "Dactylorhiza"
 
 ### Changed
@@ -121,6 +130,7 @@ Measured on an Apple M1 (8 threads) with synthetic genomes:
 - Canonical k-mers removed (too computationally expensive); see
   [fw_group](https://github.com/tolkit/fw_group).
 
+[0.4.1]: https://github.com/tolkit/fasta_windows/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/tolkit/fasta_windows/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tolkit/fasta_windows/compare/v0.2.4...v0.3.0
 [0.2.4]: https://github.com/tolkit/fasta_windows/releases/tag/v0.2.4

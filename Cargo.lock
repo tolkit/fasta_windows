@@ -171,7 +171,7 @@ checksum = "34aa73646ffb006b8f5147f3dc182bd4bcb190227ce861fc4a4844bf8e3cb2c0"
 
 [[package]]
 name = "fasta_windows"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -288,9 +288,9 @@ dependencies = [
 
 [[package]]
 name = "mmft"
-version = "0.5.0"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4db31ad437998f52f57b8f65c81e319ef205c08023cc612ab0d97c2c9c8ce122"
+checksum = "5ba6a5eb44d524a4e0a81ff56f11e544092f5f879dba730064100037221c668b"
 dependencies = [
  "anyhow",
  "flate2",

@@ -15,7 +15,7 @@ use std::sync::mpsc::{sync_channel, SyncSender};
 
 use anyhow::{Context, Result};
 use indicatif::{ProgressBar, ProgressStyle};
-use mmft::io::input::{file_compression, open_reader, Compression};
+use mmft::io::input::{file_compression, Compression};
 use rayon::prelude::*;
 
 /// Bases of sequence collected before a batch is handed to the workers.
@@ -92,11 +92,10 @@ where
     F: Fn(&Window, &mut [Vec<u8>]) + Sync,
 {
     anyhow::ensure!(window_size > 0, "window size must be greater than zero");
-    // mmft memory-maps plain files and inflates BGZF on several threads;
-    // `-` is stdin. Four inflate threads already outpace the window workers,
-    // and each one adds read-ahead memory.
-    let reader = open_reader(Some(path), mmft::util::default_threads().min(4))
-        .with_context(|| format!("could not open {}", path.display()))?;
+    // mmft memory-maps plain files and inflates BGZF on several threads (at
+    // most 8, with about 6 MiB of read-ahead each); `-` is stdin.
+    let reader =
+        mmft::open(path).with_context(|| format!("could not open {}", path.display()))?;
     // Progress counts the decompressed bytes parsed, so only a plain regular
     // file has a known total; anything else shows a running count instead.
     // (Only a regular file is sniffed again: that would eat a pipe's bytes.)

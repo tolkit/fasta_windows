@@ -1,6 +1,6 @@
 [package]
 name = "fasta_windows"
-version = "0.4.0"
+version = "0.4.1"
 authors = ["Max Brown <mb39@sanger.ac.uk>", "Matthieu Muffato", "Rich Challis"]
 edition = "2021"
 rust-version = "1.82"
@@ -22,7 +22,7 @@ clap = {version = "4.5.47", features = ["cargo"]}
 rayon = "1.11.0"
 indicatif = "0.18.0"
 anyhow = "1.0.99"
-mmft = { version = "0.5", default-features = false }
+mmft = { version = "0.5.1", default-features = false }
 
 [profile.release]
 lto = "fat"
