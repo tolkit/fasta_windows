@@ -68,7 +68,7 @@ cargo build --release
 
 The default window size is 1kb.
 
-The input may be plain or gzip-compressed FASTA. For bzip2, xz and zstd input, build with `cargo build --release --features compression` (this compiles the C compression libraries).
+The input may be plain, gzip or BGZF-compressed FASTA (detected from the file's bytes, not its name), or `-` for stdin. BGZF (`bgzip`, as in most assembly releases) is decompressed on several threads. For bzip2, xz or zstd, decompress and pipe it in: `zstd -dc genome.fa.zst | fasta_windows -f - -o genome`.
 
 ## Output
 

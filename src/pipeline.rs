@@ -9,15 +9,13 @@
 //! worker, and results come back in input order, so nothing needs sorting and
 //! memory is bounded by the batch size rather than the genome size.
 
-use std::fs::File;
 use std::io::Write;
 use std::path::Path;
 use std::sync::mpsc::{sync_channel, SyncSender};
 
 use anyhow::{Context, Result};
 use indicatif::{ProgressBar, ProgressStyle};
-use needletail::errors::ParseErrorKind;
-use needletail::parse_fastx_reader;
+use mmft::io::input::{file_compression, open_reader, Compression};
 use rayon::prelude::*;
 
 /// Bases of sequence collected before a batch is handed to the workers.
@@ -94,15 +92,31 @@ where
     F: Fn(&Window, &mut [Vec<u8>]) + Sync,
 {
     anyhow::ensure!(window_size > 0, "window size must be greater than zero");
-    let file = File::open(path).with_context(|| format!("could not open {}", path.display()))?;
-    let total_bytes = file.metadata().map(|m| m.len()).unwrap_or(0);
-    let progress = ProgressBar::new(total_bytes);
-    progress.set_style(
-        ProgressStyle::with_template(
-            "[+]\tReading fasta: {bar:40.cyan/blue} {bytes:>10}/{total_bytes:10}",
-        )?
-        .progress_chars(">>-"),
-    );
+    // mmft memory-maps plain files and inflates BGZF on several threads;
+    // `-` is stdin. Four inflate threads already outpace the window workers,
+    // and each one adds read-ahead memory.
+    let reader = open_reader(Some(path), mmft::util::default_threads().min(4))
+        .with_context(|| format!("could not open {}", path.display()))?;
+    // Progress counts the decompressed bytes parsed, so only a plain regular
+    // file has a known total; anything else shows a running count instead.
+    // (Only a regular file is sniffed again: that would eat a pipe's bytes.)
+    let plain_size = std::fs::metadata(path)
+        .ok()
+        .filter(|m| m.is_file())
+        .filter(|_| matches!(file_compression(path), Ok(Compression::Plain)))
+        .map(|m| m.len());
+    let progress = if let Some(total_bytes) = plain_size {
+        ProgressBar::new(total_bytes).with_style(
+            ProgressStyle::with_template(
+                "[+]\tReading fasta: {bar:40.cyan/blue} {bytes:>10}/{total_bytes:10}",
+            )?
+            .progress_chars(">>-"),
+        )
+    } else {
+        ProgressBar::new_spinner().with_style(ProgressStyle::with_template(
+            "[+]\tReading fasta: {spinner} {bytes:>10} decompressed",
+        )?)
+    };
     let n_out = writers.len();
     let windows_per_task = (task_bases / window_size).max(1);
 
@@ -114,7 +128,7 @@ where
         let (out_tx, out_rx) = sync_channel::<Vec<Vec<Vec<u8>>>>(0);
 
         let reader_progress = progress.clone();
-        scope.spawn(move || read_batches(file, reader_progress, batch_bases, batch_tx));
+        scope.spawn(move || read_batches(reader, reader_progress, batch_bases, batch_tx));
 
         let writer = scope.spawn(move || -> Result<Vec<W>> {
             let mut writers = writers;
@@ -152,31 +166,26 @@ where
 }
 
 fn read_batches(
-    file: File,
+    mut reader: mmft::Reader,
     progress: ProgressBar,
     batch_bases: usize,
     tx: SyncSender<Result<Vec<Record>>>,
 ) {
-    let mut reader = match parse_fastx_reader(progress.wrap_read(file)) {
-        Ok(r) => r,
-        Err(e) if e.kind == ParseErrorKind::EmptyFile => return,
-        Err(e) => {
-            let _ = tx.send(Err(e.into()));
-            return;
-        }
-    };
     let mut batch = Vec::new();
     let mut bases = 0;
-    while let Some(rec) = reader.next() {
-        let rec = match rec {
-            Ok(r) => r,
+    loop {
+        let rec = match reader.next() {
+            Ok(Some(r)) => r,
+            Ok(None) => break,
             Err(e) => {
-                let _ = tx.send(Err(e.into()));
+                let _ = tx.send(Err(e));
                 return;
             }
         };
-        let (id, desc) = split_header(rec.id());
-        let seq = rec.seq().into_owned();
+        // '>' + header + '\n' + raw sequence (line breaks included)
+        progress.inc((rec.head.len() + 2 + rec.seq.len()) as u64);
+        let (id, desc) = split_header(rec.head);
+        let seq = rec.bases().into_owned();
         bases += seq.len();
         batch.push(Record { id, desc, seq });
         if bases >= batch_bases {

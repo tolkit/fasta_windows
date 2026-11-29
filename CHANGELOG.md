@@ -3,6 +3,32 @@
 All notable changes to fasta_windows are documented here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## [0.4.0] - 2026-11-29 "Dactylorhiza"
+
+### Changed
+
+- FASTA parsing uses [mmft](https://crates.io/crates/mmft) instead of
+  needletail. Output is unchanged (byte-identical on every test input).
+  Plain files are memory-mapped and BGZF is inflated with libdeflate on up to
+  four threads, so compressed input no longer bottlenecks the window workers:
+  on a 425 Mb BGZF genome (`ilVanCard2`, output in RAM) default mode goes from
+  2.35 s to 1.02 s on 8 cores and from 2.23 s to 0.76 s on 16, and now runs
+  as fast as plain input. On a 14 Gb BGZF genome (`dmAdoAnnu1`, 8-core LSF
+  job, 100 kb windows) it goes from 72 s to 21 s. With 4 or fewer cores the
+  window computation dominates and the gain is small. Peak memory is higher on
+  BGZF input: about 150 MB on `ilVanCard2` (the inflater's read-ahead, fixed
+  by the thread cap) and 2.2 GB → 3.3 GB on `dmAdoAnnu1`, whose largest
+  chromosome is 1.07 Gb.
+- `-f -` reads stdin.
+- The progress bar counts decompressed bytes, so compressed input shows a
+  running count instead of a bar.
+
+### Removed
+
+- The `compression` Cargo feature (bzip2, xz and zstd input). Decompress
+  those and pipe them in with `-f -`. mmft builds libdeflate, a small C
+  library, so a C compiler is now always needed to build.
+
 ## [0.3.0] - 2026-11-25 "Bothriochloa"
 
 A speed release. Output is unchanged, except for the row order and the bug fixes
@@ -95,6 +121,7 @@ Measured on an Apple M1 (8 threads) with synthetic genomes:
 - Canonical k-mers removed (too computationally expensive); see
   [fw_group](https://github.com/tolkit/fw_group).
 
+[0.4.0]: https://github.com/tolkit/fasta_windows/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tolkit/fasta_windows/compare/v0.2.4...v0.3.0
 [0.2.4]: https://github.com/tolkit/fasta_windows/releases/tag/v0.2.4
 [0.2.3]: https://github.com/tolkit/fasta_windows/releases/tag/v0.2.3
