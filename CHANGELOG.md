@@ -3,6 +3,18 @@
 All notable changes to fasta_windows are documented here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- mmft 0.9.0 (was 0.5.1). Output is byte-identical to 0.4.1 on `ilVanCard2`
+  (BGZF, plain and stdin input; default, `-c`, `-e`, `-m` and `-e -m`), and
+  speed and peak memory are unchanged.
+- Spaces and tabs inside FASTA sequence lines are no longer read as bases
+  (mmft 0.6.2, as samtools does). They used to count as non-ACGT characters,
+  so every window after them was shifted.
+- The minimum supported Rust version is 1.88, which mmft 0.8 needs.
+
 ## [0.4.1] - 2026-11-29 "Ophrys"
 
 ### Changed
@@ -130,6 +142,7 @@ Measured on an Apple M1 (8 threads) with synthetic genomes:
 - Canonical k-mers removed (too computationally expensive); see
   [fw_group](https://github.com/tolkit/fw_group).
 
+[Unreleased]: https://github.com/tolkit/fasta_windows/compare/v0.4.1...HEAD
 [0.4.1]: https://github.com/tolkit/fasta_windows/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/tolkit/fasta_windows/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tolkit/fasta_windows/compare/v0.2.4...v0.3.0

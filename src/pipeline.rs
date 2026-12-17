@@ -182,7 +182,7 @@ fn read_batches(
             }
         };
         // '>' + header + '\n' + raw sequence (line breaks included)
-        progress.inc((rec.head.len() + 2 + rec.seq.len()) as u64);
+        progress.inc((rec.head.len() + 2 + rec.raw.len()) as u64);
         let (id, desc) = split_header(rec.head);
         let seq = rec.bases().into_owned();
         bases += seq.len();

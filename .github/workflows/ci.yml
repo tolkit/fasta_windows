@@ -1,7 +1,7 @@
 # CI: runs on every push to master and on every pull request.
 #   - cargo test on Linux and macOS (Apple silicon and Intel)
 #   - a check with all features
-#   - a check with Rust 1.82, the rust-version in Cargo.toml
+#   - a check with Rust 1.88, the rust-version in Cargo.toml
 # Release binaries are built separately, by release.yml, when a version tag is pushed.
 name: CI
 
@@ -53,14 +53,14 @@ jobs:
         run: cargo check --locked --all-features --all-targets
 
   msrv:
-    name: build with Rust 1.82 (rust-version)
+    name: build with Rust 1.88 (rust-version)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.82"
+          toolchain: "1.88"
       - uses: Swatinem/rust-cache@v2
       - name: Check
         run: cargo check --locked
