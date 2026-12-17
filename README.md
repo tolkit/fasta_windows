@@ -48,7 +48,7 @@ Options:
   -o, --output <output>            Output filename for the TSV's (without extension).
   -m, --masked                     Consider only uppercase nucleotides in the calculations.
   -c, --ctw                        Calculate the Context-Tree Weighting (how compressible a sequence is).
-  -e, --entropy                    Entropy mode: output a single BED file of Shannon entropy and CTW per window. Skips all k-mer and nucleotide-composition computation for maximum speed.
+  -e, --entropy                    Entropy mode: output a single BED file of Shannon entropy and CTW per window. It skips the k-mer and composition columns, but computing CTW makes it slower than the default mode.
   -h, --help                       Print help
   -V, --version                    Print version
 ```
@@ -102,7 +102,7 @@ OV656674.1	8000	9000	103	71	49	87	70	57	54	54	59	44	40	51	78	62	52	68
 
 ## Entropy mode (centromere / repeat detection pipeline)
 
-The `-e` flag enables a fast entropy-only mode that outputs a 5-column BED file suitable for repeat and centromere detection:
+The `-e` flag enables an entropy-only mode that outputs a 5-column BED file suitable for repeat and centromere detection:
 
 ```bash
 fasta_windows -e -f genome.fa -w 5000 -o species_name
@@ -111,6 +111,8 @@ fasta_windows -e -f genome.fa -w 5000 -o species_name
 ```
 
 Column 4 is Shannon entropy (bits, max 2.0 for equal ACGT). Column 5 is CTW (Context-Tree Weighting) bits per base — a compressibility measure that is independently sensitive to tandem repeats. Low values in either column indicate low-complexity sequence (satellite arrays, telomeres, centromeres).
+
+Entropy mode is not the fast option: it always computes CTW, which costs more than the whole default output. On a 425 Mb genome (`ilVanCard2`, 1 kb windows, 4 threads) `-e` took 11–13 s and the default mode 3.5–5 s. If Shannon entropy is all you need, the default output has it too: `Shannon_entropy` is the same value, to three decimals instead of six (without `-m`, which only entropy mode applies to it).
 
 This output feeds directly into **[fw_regions](https://github.com/tolkit/fw_regions)**, which detects the low-complexity regions and provides a satellite repeat database pipeline. See that repository for the full workflow.
 

@@ -14,6 +14,10 @@ All notable changes to fasta_windows are documented here. Versions follow
   (mmft 0.6.2, as samtools does). They used to count as non-ACGT characters,
   so every window after them was shifted.
 - The minimum supported Rust version is 1.88, which mmft 0.8 needs.
+- The `-e` help and README no longer call entropy mode the fast option. It
+  always computes CTW, which takes longer than the whole default output: on
+  `ilVanCard2` (1 kb windows, 4 threads) `-e` took 11–13 s and the default
+  mode 3.5–5 s.
 
 ## [0.4.1] - 2026-11-29 "Ophrys"
 

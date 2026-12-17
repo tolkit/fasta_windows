@@ -73,7 +73,7 @@ fn main() -> Result<()> {
             .action(ArgAction::SetTrue)
             .help(
                 "Entropy mode: output a single BED file of Shannon entropy and CTW per window. \
-                 Skips all k-mer and nucleotide-composition computation for maximum speed.",
+                 It skips the k-mer and composition columns, but computing CTW makes it slower than the default mode.",
             ),
     );
 
