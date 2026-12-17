@@ -3,7 +3,7 @@
 All notable changes to fasta_windows are documented here. Versions follow
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.2] - 2026-12-17 "Serapias"
 
 ### Changed
 
@@ -146,7 +146,7 @@ Measured on an Apple M1 (8 threads) with synthetic genomes:
 - Canonical k-mers removed (too computationally expensive); see
   [fw_group](https://github.com/tolkit/fw_group).
 
-[Unreleased]: https://github.com/tolkit/fasta_windows/compare/v0.4.1...HEAD
+[0.4.2]: https://github.com/tolkit/fasta_windows/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/tolkit/fasta_windows/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/tolkit/fasta_windows/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/tolkit/fasta_windows/compare/v0.2.4...v0.3.0

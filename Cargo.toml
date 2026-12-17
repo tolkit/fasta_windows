@@ -1,6 +1,6 @@
 [package]
 name = "fasta_windows"
-version = "0.4.1"
+version = "0.4.2"
 authors = ["Max Brown <mb39@sanger.ac.uk>", "Matthieu Muffato", "Rich Challis"]
 edition = "2021"
 rust-version = "1.88"
