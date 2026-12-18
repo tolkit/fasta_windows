@@ -32,7 +32,7 @@ Or, with Rust installed, from <a href="https://crates.io/crates/fasta_windows">c
 cargo install fasta_windows
 ```
 
-A macOS binary is also attached to each <a href="https://github.com/tolkit/fasta_windows/releases">GitHub release</a>. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+From 0.4.3 on, each <a href="https://github.com/tolkit/fasta_windows/releases">GitHub release</a> also has binaries for Linux (x86_64 and aarch64, glibc 2.34 or later) and macOS (Intel and Apple silicon). See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Usage
 
